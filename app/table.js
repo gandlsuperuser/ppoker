@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { translate } from '../lib/player-language.mjs';
 import { cfrHand } from '../lib/cfr.mjs';
 import {
   computer,
@@ -26,8 +27,8 @@ const percent = (value) => (value * 100).toFixed(1);
 const chips = (value) => new Intl.NumberFormat('en-US').format(value);
 const actionDuration = 960;
 
-function actionText(action) {
-  return `${labels[action.action]}${action.amount ? ` ${chips(action.amount)}` : ''}`;
+function actionText(action, t) {
+  return `${t(labels[action.action])}${action.amount ? ` ${chips(action.amount)}` : ''}`;
 }
 
 const handDefinitions = [
@@ -51,7 +52,7 @@ const moveDefinitions = {
     'Increase the current bet. “Raise to 50” means 50 total for this round.',
 };
 
-function PokerTerms() {
+function PokerTerms({ t }) {
   const terms = {
     Pot: 'The chips players have put in. The winner takes them, or players split them if they tie.',
     'Starting hand':
@@ -74,12 +75,12 @@ function PokerTerms() {
   };
   return (
     <details className="pokerTerms">
-      <summary>Poker terms</summary>
+      <summary>{t('Poker terms')}</summary>
       <dl>
         {Object.entries(terms).map(([term, definition]) => (
           <div key={term}>
-            <dt>{term}</dt>
-            <dd>{definition}</dd>
+            <dt>{t(term)}</dt>
+            <dd>{t(definition)}</dd>
           </div>
         ))}
       </dl>
@@ -87,7 +88,57 @@ function PokerTerms() {
   );
 }
 
-function ActionBanner({ entry }) {
+const rankingExamples = [
+  [
+    'Royal flush',
+    'The highest straight flush, from ten to ace.',
+    ['Ts', 'Js', 'Qs', 'Ks', 'As'],
+  ],
+  [handNames[8], handDefinitions[8], ['5h', '6h', '7h', '8h', '9h']],
+  [handNames[7], handDefinitions[7], ['As', 'Ah', 'Ac', 'Ad', '7d']],
+  [handNames[6], handDefinitions[6], ['Qs', 'Qh', 'Qc', '7d', '7c']],
+  [handNames[5], handDefinitions[5], ['Ah', 'Jh', '8h', '5h', '2h']],
+  [handNames[4], handDefinitions[4], ['5s', '6h', '7c', '8d', '9s']],
+  [handNames[3], handDefinitions[3], ['Qs', 'Qh', 'Qc', '9d', '4c']],
+  [handNames[2], handDefinitions[2], ['Ks', 'Kh', '7c', '7d', '2c']],
+  [handNames[1], handDefinitions[1], ['Ks', 'Kh', 'Js', '8d', '4c']],
+  [handNames[0], handDefinitions[0], ['As', 'Jh', '9s', '6d', '3c']],
+];
+
+function HandRankings({ t }) {
+  return (
+    <details className="pokerTerms handRankings">
+      <summary>{t('Poker hand rankings')}</summary>
+      <p>
+        {t(
+          'Strongest to weakest. Each example shows the five cards that make the hand.',
+        )}
+      </p>
+      <ol>
+        {rankingExamples.map(([name, definition, cards]) => (
+          <li key={name}>
+            <strong>{t(name)}</strong>
+            <div className="cards rankingCards">
+              {cards.map((code) => (
+                <Card
+                  t={t}
+                  key={code}
+                  card={
+                    '23456789TJQKA'.indexOf(code[0]) +
+                    13 * 'shcd'.indexOf(code[1])
+                  }
+                />
+              ))}
+            </div>
+            <p>{t(definition)}</p>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function ActionBanner({ entry, t }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setVisible(false), actionDuration);
@@ -97,13 +148,13 @@ function ActionBanner({ entry }) {
   if (!visible) return null;
   return (
     <div className={`actionBanner action-${entry.action}`} aria-hidden="true">
-      <small>{entry.player ? 'Opponent' : 'You'}</small>
-      <strong>{actionText(entry)}</strong>
+      <small>{t(entry.player ? 'Opponent' : 'You')}</small>
+      <strong>{actionText(entry, t)}</strong>
     </div>
   );
 }
 
-function Card({ card, back, empty, small }) {
+function Card({ card, back, empty, small, t }) {
   const face = card === undefined ? '' : faceOf(card);
   const symbol = symbols[suit(card)];
   const red = !back && card !== undefined && suit(card) % 2;
@@ -117,7 +168,14 @@ function Card({ card, back, empty, small }) {
         red ? 'red' : '',
       ].join(' ')}
       aria-label={
-        back ? 'Face-down card' : empty ? 'Undealt card' : face + symbol
+        back
+          ? t('Face-down card')
+          : empty
+            ? t('Undealt card')
+            : t('{rank} of {suit}', {
+                rank: face,
+                suit: t(suitNames[suit(card)]),
+              })
       }
     >
       {back ? (
@@ -141,19 +199,21 @@ function Card({ card, back, empty, small }) {
   );
 }
 
-function Draws({ draws, street }) {
+function Draws({ draws, street, t }) {
   return (
-    <section className="draws" aria-label="What could you make?">
-      <h3>What could you make?</h3>
+    <section className="draws" aria-label={t('What could you make?')}>
+      <h3>{t('What could you make?')}</h3>
       <p>
-        {street === 1
-          ? 'On the turn, the next shared card'
-          : 'On the river, the final shared card'}
-        . These are chances to make a hand. An opponent can still beat it.
+        {t(
+          street === 1
+            ? 'The next shared card is the turn.'
+            : 'The next shared card is the river.',
+        )}{' '}
+        {t('These are chances to make a hand. An opponent can still beat it.')}
       </p>
       {draws.outcomes.length === 0 ? (
         <p className="noDraw">
-          No single next card makes a higher-ranked hand.
+          {t('No single next card makes a higher-ranked hand.')}
         </p>
       ) : (
         <ul className="drawList">
@@ -167,34 +227,46 @@ function Draws({ draws, street }) {
             const hits =
               cards.length === 4 &&
               cards.every((card) => rank(card) === rank(drawn))
-                ? `Any ${faceOf(drawn)}`
+                ? t('Any {rank}', { rank: faceOf(drawn) })
                 : cardNames;
             return (
               <li key={category}>
                 <div className="drawHeading">
-                  <strong>{handNames[category]}</strong>
+                  <strong>{t(handNames[category])}</strong>
                   <b>{percent(cards.length / draws.unseen)}%</b>
                 </div>
                 <p>
                   <strong>{hits}</strong>
                   <span className="drawCount">
-                    {cards.length} of {draws.unseen} unseen cards
+                    {t('{count} of {total} unseen cards', {
+                      count: cards.length,
+                      total: draws.unseen,
+                    })}
                   </span>
                 </p>
                 <p className="drawExample">
-                  Example with {faceOf(drawn)}
-                  {symbols[suit(drawn)]}
+                  {t('Example with {card}', {
+                    card: faceOf(drawn) + symbols[suit(drawn)],
+                  })}
                 </p>
                 <div
                   className="drawCards"
                   role="group"
-                  aria-label={`Example ${handNames[category]}. Highlighted card is the next card.`}
+                  aria-label={t(
+                    'Example {hand}. Highlighted card is the next card.',
+                    { hand: t(handNames[category]) },
+                  )}
                 >
                   {example.map((card) => (
                     <span
                       className={`drawCard ${suit(card) % 2 ? 'red' : ''} ${card === drawn ? 'drawnCard' : ''}`}
                       key={card}
-                      aria-label={`${faceOf(card)} of ${suitNames[suit(card)]}${card === drawn ? ', next card' : ''}`}
+                      aria-label={
+                        t('{rank} of {suit}', {
+                          rank: faceOf(card),
+                          suit: t(suitNames[suit(card)]),
+                        }) + (card === drawn ? t(', next card') : '')
+                      }
                     >
                       {faceOf(card)}
                       {symbols[suit(card)]}
@@ -218,7 +290,32 @@ function Chip() {
   );
 }
 
-export default function Table({ cfrEnabled }) {
+export default function Table({ cfrEnabled, trainingEnabled }) {
+  const [language, setLanguage] = useState('en');
+  const t = (message, values) => translate(language, message, values);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('river-lab-language');
+    setLanguage(
+      saved === 'zh-CN' || saved === 'en'
+        ? saved
+        : navigator.language.toLowerCase().startsWith('zh')
+          ? 'zh-CN'
+          : 'en',
+    );
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title =
+      language === 'zh-CN' ? '德州训练室 · River Lab' : 'River Lab';
+  }, [language]);
+
+  function switchLanguage() {
+    const nextLanguage = language === 'en' ? 'zh-CN' : 'en';
+    setLanguage(nextLanguage);
+    localStorage.setItem('river-lab-language', nextLanguage);
+  }
+
   const [localHand, setHand] = useState(null);
   const [remote, setRemote] = useState(null);
   const [master, setMaster] = useState(false);
@@ -289,6 +386,41 @@ export default function Table({ cfrEnabled }) {
   const [teaching, setTeaching] = useState(true);
   const [wager, setWager] = useState(null);
   const [replay, setReplay] = useState(false);
+
+  const trainingSession = useRef(null);
+  const recordedHands = useRef(new Set());
+  useEffect(() => {
+    if (!trainingEnabled || !hand?.result) return;
+    trainingSession.current ??= crypto.randomUUID();
+    const opponent = master ? 'cfr' : 'local';
+    const id = `${trainingSession.current}:${opponent}:${hand.number}`;
+    if (recordedHands.current.has(id)) return;
+    recordedHands.current.add(id);
+
+    const body = JSON.stringify({
+      id,
+      opponent,
+      mode: teaching ? 'coaching' : 'free_play',
+      outcome: ['win', 'loss'][hand.result.winner] ?? 'tie',
+      pot: hand.result.payout,
+      showdown: hand.result.showdown,
+    });
+    async function record() {
+      const send = () =>
+        fetch('/api/training-records', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          keepalive: true,
+        }).catch(() => null);
+      const response = await send();
+      if (!response || response.status >= 500) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await send();
+      }
+    }
+    void record();
+  }, [hand, master, teaching, trainingEnabled]);
 
   useEffect(() => {
     setHand((current) => current ?? deal());
@@ -364,25 +496,30 @@ export default function Table({ cfrEnabled }) {
             <div className="brandIcon">♠</div>
             <span>River Lab</span>
           </div>
-          <nav aria-label="Play mode">
+          <nav aria-label={t('Play mode')}>
             <button
               aria-pressed={teaching}
               className={teaching ? 'selected' : ''}
               onClick={() => setTeaching(true)}
             >
-              ✧ <span>Coaching</span>
+              ✧ <span>{t('Coaching')}</span>
             </button>
             <button
               aria-pressed={!teaching}
               className={!teaching ? 'selected' : ''}
               onClick={() => setTeaching(false)}
             >
-              ♠ <span>Free Play</span>
+              ♠ <span>{t('Free Play')}</span>
             </button>
           </nav>
-          <span className="topTag">
-            <i /> Practice chips
-          </span>
+          <button
+            type="button"
+            className="languageButton"
+            onClick={switchLanguage}
+            lang={language === 'en' ? 'zh-CN' : 'en'}
+          >
+            {language === 'en' ? '中文' : 'English'}
+          </button>
         </div>
       </header>
 
@@ -390,31 +527,37 @@ export default function Table({ cfrEnabled }) {
         <section className="heading">
           <div>
             <h1>
-              Poker Practice<span>♠</span>
+              {t('Poker Practice')}
+              <span>♠</span>
             </h1>
-            <p>Play a hand. Learn something new.</p>
+            <p>{t('Play a hand. Learn something new.')}</p>
           </div>
           <div className="gameDetails">
-            <span>No-Limit Hold’em</span>
+            <span>{t('No-Limit Hold’em')}</span>
             <span>
-              {master
-                ? `Heads-up · ${remote?.table?.small_blind ?? 50} / ${remote?.table?.big_blind ?? 100}`
-                : 'Heads-up · 5 / 10'}
+              {t('Heads-up · {small} / {big}', {
+                small: master ? (remote?.table?.small_blind ?? 50) : 5,
+                big: master ? (remote?.table?.big_blind ?? 100) : 10,
+              })}
             </span>
           </div>
         </section>
         <div className="grid">
-          <section className="game" aria-label="Poker table">
+          <section className="game" aria-label={t('Poker table')}>
             <div className="gameHeader">
               <div>
-                <span className="liveDot" /> Practice Table
+                <span className="liveDot" /> {t('Practice Table')}
               </div>
-              <span>Hand {String(hand?.number ?? 1).padStart(2, '0')}</span>
+              <span>
+                {t('Hand {number}', {
+                  number: String(hand?.number ?? 1).padStart(2, '0'),
+                })}
+              </span>
             </div>
             {cfrEnabled && (
               <div className="engineSelect">
                 <label>
-                  Opponent{' '}
+                  {t('Opponent')}{' '}
                   <select
                     disabled={busy}
                     value={master ? 'cfr' : 'local'}
@@ -425,8 +568,8 @@ export default function Table({ cfrEnabled }) {
                       pending.current = null;
                     }}
                   >
-                    <option value="local">Practice Bot</option>
-                    <option value="cfr">CFR Research Bot</option>
+                    <option value="local">{t('Practice Bot')}</option>
+                    <option value="cfr">{t('CFR Research Bot')}</option>
                   </select>
                 </label>
               </div>
@@ -443,12 +586,14 @@ export default function Table({ cfrEnabled }) {
                 <div className="avatar cpu">♞</div>
                 <div>
                   <strong>
-                    {master ? 'CFR Research Bot' : 'Practice Bot'}
+                    {master ? t('CFR Research Bot') : t('Practice Bot')}
                   </strong>
-                  <small>{chips(hand?.stack[1] ?? 1000)} chips</small>
+                  <small>
+                    {chips(hand?.stack[1] ?? 1000)} {t('chips')}
+                  </small>
                 </div>
                 {hand?.button === 1 && (
-                  <span className="dealer" title="Dealer">
+                  <span className="dealer" title={t('Dealer')}>
                     D
                   </span>
                 )}
@@ -456,6 +601,7 @@ export default function Table({ cfrEnabled }) {
               <div className="opponentCards cards">
                 {[0, 1].map((i) => (
                   <Card
+                    t={t}
                     key={i}
                     small
                     back={!hand?.result?.showdown}
@@ -465,11 +611,12 @@ export default function Table({ cfrEnabled }) {
               </div>
               <div className="tableCenter">
                 <div className="pot">
-                  <Chip /> Pot <strong>{chips(displayedPot)}</strong>
+                  <Chip /> {t('Pot')} <strong>{chips(displayedPot)}</strong>
                 </div>
                 <div className="community cards">
                   {Array.from({ length: 5 }, (_, i) => (
                     <Card
+                      t={t}
                       key={hand?.board[i] ?? i + 100}
                       card={hand?.board[i]}
                       empty={hand?.board[i] === undefined}
@@ -477,27 +624,28 @@ export default function Table({ cfrEnabled }) {
                   ))}
                 </div>
                 <div className="street">
-                  <span>{streets[hand?.street ?? 0]}</span>
+                  <span>{t(streets[hand?.street ?? 0])}</span>
                 </div>
               </div>
               {recent && (
                 <ActionBanner
+                  t={t}
                   key={`${master}:${hand.number}:${hand.log.length}`}
                   entry={recent}
                 />
               )}
               <div className="heroCards cards">
                 {hand?.hole[0].map((card) => (
-                  <Card key={card} card={card} />
+                  <Card t={t} key={card} card={card} />
                 ))}
               </div>
               <div className={`hero seat ${active ? 'acting' : ''}`}>
                 <div className="avatar player">♠</div>
                 <div>
-                  <strong>You</strong>
+                  <strong>{t('You')}</strong>
                 </div>
                 {hand?.button === 0 && (
-                  <span className="dealer" title="Dealer">
+                  <span className="dealer" title={t('Dealer')}>
                     D
                   </span>
                 )}
@@ -506,9 +654,10 @@ export default function Table({ cfrEnabled }) {
             <div className="controls">
               <div className="tableReadout">
                 <div className="tableStat stackStat">
-                  <span>Your stack</span>
+                  <span>{t('Your stack')}</span>
                   <strong>
-                    {hand ? chips(hand.stack[0]) : '—'} <small>chips</small>
+                    {hand ? chips(hand.stack[0]) : '—'}{' '}
+                    <small>{t('chips')}</small>
                   </strong>
                 </div>
                 <div
@@ -516,37 +665,43 @@ export default function Table({ cfrEnabled }) {
                   aria-live="polite"
                   aria-atomic="true"
                 >
-                  <span>Opponent’s last move</span>
+                  <span>{t('Opponent’s last move')}</span>
                   <strong>
-                    {opponentMove ? actionText(opponentMove) : 'No move yet'}
+                    {opponentMove
+                      ? actionText(opponentMove, t)
+                      : t('No move yet')}
                   </strong>
                   {opponentMove && (
-                    <small>{streets[opponentMove.street]}</small>
+                    <small>{t(streets[opponentMove.street])}</small>
                   )}
                 </div>
               </div>
               <div className="turn" aria-live="polite">
                 <span>
                   <i className={active ? 'liveDot' : ''} />
-                  {status}
+                  {t(status)}
                 </span>
               </div>
               {error ? (
                 <div className="remoteError" role="alert">
-                  {error}{' '}
+                  {error.startsWith('CFR service returned ')
+                    ? t('CFR service returned {status}', {
+                        status: error.split(' ').at(-1),
+                      })
+                    : t(error)}{' '}
                   <button
                     onClick={() =>
                       pending.current ? request() : setError(null)
                     }
                   >
-                    {pending.current ? 'Retry' : 'Continue'}
+                    {pending.current ? t('Retry') : t('Continue')}
                   </button>
                 </div>
               ) : hand?.result ? (
                 <button disabled={busy} className="primary next" onClick={next}>
                   {!master && hand.stack.includes(0)
-                    ? 'Reload chips and deal'
-                    : 'Deal next hand'}{' '}
+                    ? t('Reload chips and deal')
+                    : t('Deal next hand')}{' '}
                   <span>→</span>
                 </button>
               ) : (
@@ -556,13 +711,15 @@ export default function Table({ cfrEnabled }) {
                       disabled={!bounds?.canFold}
                       onClick={() => act('fold')}
                     >
-                      Fold
+                      {t('Fold')}
                     </button>
                     <button
                       disabled={!bounds}
                       onClick={() => act(bounds.call ? 'call' : 'check')}
                     >
-                      {bounds?.call ? `Call ${bounds.call}` : 'Check'}
+                      {bounds?.call
+                        ? `${t('Call')} ${bounds.call}`
+                        : t('Check')}
                     </button>
                     <button
                       className="primary"
@@ -570,17 +727,19 @@ export default function Table({ cfrEnabled }) {
                       onClick={() => act(bounds.aggressive, wagerValue)}
                     >
                       {bounds?.canRaise
-                        ? `${labels[bounds.aggressive]} ${wagerValue}`
-                        : 'Bet / Raise'}
+                        ? `${t(labels[bounds.aggressive])} ${wagerValue}`
+                        : t('Bet / Raise')}
                     </button>
                   </div>
                   {bounds?.canRaise && (
                     <label className="sizing">
                       <span>
-                        {bounds.aggressive === 'bet' ? 'Bet size' : 'Raise to'}
+                        {bounds.aggressive === 'bet'
+                          ? t('Bet size')
+                          : t('Raise to')}
                       </span>
                       <input
-                        aria-label="Bet or raise to"
+                        aria-label={t('Bet or raise to')}
                         type="range"
                         min={bounds.min}
                         max={bounds.max}
@@ -592,7 +751,7 @@ export default function Table({ cfrEnabled }) {
                         type="button"
                         onClick={() => setWager(bounds.max)}
                       >
-                        All-in
+                        {t('All-in')}
                       </button>
                     </label>
                   )}
@@ -602,33 +761,37 @@ export default function Table({ cfrEnabled }) {
           </section>
 
           <aside className="sidebar">
-            <section className="coach" aria-label="AI coach">
+            <section className="coach" aria-label={t('AI coach')}>
               <div className="coachHeader">
                 <div className="spark">✧</div>
                 <div>
-                  <h2>AI Poker Coach</h2>
+                  <h2>{t('AI Poker Coach')}</h2>
                 </div>
                 <span className="coachState">
-                  {teaching ? '● Active' : 'Off'}
+                  {teaching ? t('● Active') : t('Off')}
                 </span>
               </div>
+              {teaching && <HandRankings t={t} />}
               {analysis ? (
                 <>
                   <div className="equity">
                     <div>
-                      <span>Estimated win chance</span>
+                      <span>{t('Estimated win chance')}</span>
                       <strong>
                         {percent(analysis.win)}
                         <em>%</em>
                       </strong>
                       <p>
-                        Chance you win the whole pot if both players stay to the
-                        end.
+                        {t(
+                          'Chance you win the whole pot if both players stay to the end.',
+                        )}
                       </p>
                     </div>
                     <div
                       role="img"
-                      aria-label={`Win chance ${percent(analysis.win)}%`}
+                      aria-label={t('Win chance {chance}%', {
+                        chance: percent(analysis.win),
+                      })}
                       className="ring"
                       style={{ '--progress': `${analysis.win * 100}%` }}
                     >
@@ -636,74 +799,91 @@ export default function Table({ cfrEnabled }) {
                     </div>
                   </div>
                   <div className="recommendation">
-                    <small>✦ Suggested move</small>
+                    <small>{t('✦ Suggested move')}</small>
                     <h3>
                       {advice
-                        ? `${labels[advice.action]}${advice.amount ? ` to ${advice.amount}` : ''}`
-                        : 'Waiting for your turn'}
+                        ? advice.amount
+                          ? t('{move} to {amount}', {
+                              move: t(labels[advice.action]),
+                              amount: advice.amount,
+                            })
+                          : t(labels[advice.action])
+                        : t('Waiting for your turn')}
                     </h3>
                     {advice && (
                       <p className="moveDefinition">
-                        {moveDefinitions[advice.action]}
+                        {t(moveDefinitions[advice.action])}
                       </p>
                     )}
                     <p>
-                      {advice?.reason ??
-                        'The coach updates its advice after the opponent acts.'}
+                      {t(
+                        advice?.reason ??
+                          'The coach updates its advice after the opponent acts.',
+                      )}
                     </p>
                   </div>
-                  {draws && <Draws draws={draws} street={hand.street} />}
+                  {draws && <Draws t={t} draws={draws} street={hand.street} />}
                   <dl className="metrics">
                     <div>
                       <dt>
-                        Tie chance <strong>{percent(analysis.tie)}%</strong>
+                        {t('Tie chance')}{' '}
+                        <strong>{percent(analysis.tie)}%</strong>
                       </dt>
                       <dd>
-                        Chance both players end with equally strong hands and
-                        split the pot.
+                        {t(
+                          'Chance both players end with equally strong hands and split the pot.',
+                        )}
                       </dd>
                     </div>
                     <div>
                       <dt>
-                        Equity <strong>{percent(analysis.equity)}%</strong>
+                        {t('Equity')}{' '}
+                        <strong>{percent(analysis.equity)}%</strong>
                       </dt>
                       <dd>
-                        Your expected share of the pot. A win counts in full and
-                        a tie counts as half.
+                        {t(
+                          'Your expected share of the pot. A win counts in full and a tie counts as half.',
+                        )}
                       </dd>
                     </div>
                     <div>
                       <dt>
-                        Current hand{' '}
+                        {t('Current hand')}{' '}
                         <strong>
                           {category === null
-                            ? 'Starting hand'
-                            : handNames[category]}
+                            ? t('Starting hand')
+                            : t(handNames[category])}
                         </strong>
                       </dt>
                       <dd>
                         {category === null
-                          ? 'The two private cards you were dealt.'
-                          : handDefinitions[category]}
+                          ? t('The two private cards you were dealt.')
+                          : t(handDefinitions[category])}
                       </dd>
                     </div>
                     {bounds?.call > 0 && advice && (
                       <div>
                         <dt>
-                          Equity needed to call{' '}
+                          {t('Equity needed to call')}{' '}
                           <strong>{percent(advice.price)}%</strong>
                         </dt>
                         <dd>
-                          Pay {chips(bounds.call)} chips to stay in. Your call
-                          is {percent(advice.price)}% of the pot after calling.
-                          This threshold is also called pot odds.
+                          {t(
+                            'Pay {cost} chips to stay in. Your call is {price}% of the pot after calling. This threshold is also called pot odds.',
+                            {
+                              cost: chips(bounds.call),
+                              price: percent(advice.price),
+                            },
+                          )}
                         </dd>
                       </div>
                     )}
                   </dl>
                   <p className="method">
-                    The coach tests {chips(analysis.samples)} possible outcomes,
-                    treating every unseen opponent hand as equally likely.
+                    {t(
+                      'The coach tests {count} possible outcomes, treating every unseen opponent hand as equally likely.',
+                      { count: chips(analysis.samples) },
+                    )}
                   </p>
                 </>
               ) : (
@@ -711,16 +891,18 @@ export default function Table({ cfrEnabled }) {
                   <span>♠</span>
                   <p>
                     {teaching
-                      ? 'Deal the next hand to get fresh coaching.'
-                      : 'Free Play is on. Switch to Coaching whenever you want a hint.'}
+                      ? t('Deal the next hand to get fresh coaching.')
+                      : t(
+                          'Free Play is on. Switch to Coaching whenever you want a hint.',
+                        )}
                   </p>
                 </div>
               )}
-              {teaching && <PokerTerms />}
+              {teaching && <PokerTerms t={t} />}
             </section>
             <section className="history">
               <button aria-expanded={replay} onClick={() => setReplay(!replay)}>
-                <span>≡ Action history</span>
+                <span>{t('≡ Action history')}</span>
                 <span>{replay ? '−' : '+'}</span>
               </button>
               {replay && (
@@ -729,14 +911,14 @@ export default function Table({ cfrEnabled }) {
                     <ol>
                       {hand.log.map((entry, index) => (
                         <li key={index}>
-                          {streets[entry.street]} ·{' '}
-                          {entry.player ? 'Opponent' : 'You'} ·{' '}
-                          {actionText(entry)}
+                          {t(streets[entry.street])} ·{' '}
+                          {entry.player ? t('Opponent') : t('You')} ·{' '}
+                          {actionText(entry, t)}
                         </li>
                       ))}
                     </ol>
                   ) : (
-                    <p>No actions yet this hand.</p>
+                    <p>{t('No actions yet this hand.')}</p>
                   )}
                 </div>
               )}
@@ -747,7 +929,7 @@ export default function Table({ cfrEnabled }) {
           <span>
             <b>♠</b> River Lab
           </span>
-          <span>No-Limit Hold’em · Practice chips</span>
+          <span>{t('No-Limit Hold’em · Practice chips')}</span>
         </footer>
       </main>
     </>

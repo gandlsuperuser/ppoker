@@ -29,3 +29,19 @@ PPOKER_CFR_TOKEN=替换为实际访问令牌
 ```
 
 重启 Next.js 后，在牌桌的「对手」下拉框选择「CFR 研究陪练」。服务配置仅在 Next.js 服务端读取。这个配置适合本地或受限访问的训练环境。公开启用此接口前，应为模型服务配置用户访问控制和速率限制。
+
+## 管理员后台和训练数据库
+
+使用 Node.js 22.13 或更高版本运行 `npm run dev`，打开 `/admin`。本地开发账号为 `admin`，密码为 `8888`。每手结束后，网站将结果、模式、对手、底池及完成时间写入 `.data/training.sqlite`。后台最多显示最近 100 条记录。使用 `npm start` 本地验证生产构建时，可以显式设置 `PPOKER_LOCAL_DB=1`。
+
+### 在 EdgeOne 部署
+
+1. 在自己的 Supabase 项目 SQL Editor 运行 `db/training.sql`，创建记录表。
+2. 在 EdgeOne 项目的环境变量设置中填写以下变量，然后重新部署。使用 Next.js 完整部署，构建命令为 `npm run build`，输出目录为 `.next`。
+   - `SUPABASE_URL`：Supabase 项目 URL。
+   - `SUPABASE_SECRET_KEY`：Supabase 服务端 Secret Key。
+   - `PPOKER_ADMIN_PASSWORD`：管理员密码。如果要保持本地同样的登录方式，可设置为 `8888`。
+   - `PPOKER_ADMIN_SECRET`：用于签发登录会话的随机密钥，至少 32 个字符。可以用 `openssl rand -hex 32` 生成。
+3. 打开部署域名下的 `/admin`，用 `admin` 登录。
+
+EdgeOne 上使用 Supabase 持久化，`PPOKER_LOCAL_DB` 仅用于本机。管理员密钥和数据库密钥都应设为服务端变量。训练记录由浏览器提交，适合查看练习活动。

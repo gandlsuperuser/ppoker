@@ -1,0 +1,83 @@
+.adminPage {
+  padding-block: 36px;
+}
+.adminBack {
+  color: var(--lime);
+  font-weight: 700;
+}
+.adminCard {
+  margin: 18px 0 0;
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.adminCard h1 {
+  font-size: clamp(26px, 4vw, 44px);
+}
+.adminCard p {
+  color: var(--muted);
+}
+.loginCard {
+  max-width: 440px;
+}
+.loginCard form,
+.loginCard label {
+  display: grid;
+  gap: 8px;
+}
+.loginCard form {
+  gap: 15px;
+  margin-top: 20px;
+}
+.loginCard input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #bdaec1;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.adminCard button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--lime);
+  color: white;
+  font-weight: 700;
+  padding: 10px 15px;
+}
+.adminHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adminTable {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+.adminTable table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+}
+.adminTable td,
+.adminTable th {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.adminTable th {
+  background: #f4eaf9;
+}
+.adminTable .outcome {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.adminTable .win {
+  color: #166649;
+}
+.adminTable .loss {
+  color: #92284a;
+}

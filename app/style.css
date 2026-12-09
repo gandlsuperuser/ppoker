@@ -86,12 +86,7 @@ nav .selected {
   background: #e1d2f3;
   color: #422c64;
 }
-.topTag {
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.topTag i,
+
 .liveDot {
   display: inline-block;
   width: 7px;
@@ -698,9 +693,7 @@ footer b {
     width: 30px;
     height: 30px;
   }
-  .topTag {
-    display: none;
-  }
+
   .heading {
     align-items: start;
     flex-direction: column;
@@ -1029,4 +1022,78 @@ footer b {
 .drawCard.drawnCard {
   border: 2px solid #25775a;
   background: #d2efdb;
+}
+.handRankings ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 27px;
+  margin-bottom: 0;
+}
+.handRankings li {
+  padding: 9px 10px;
+  border: 1px solid #e2d2f0;
+  border-radius: 10px;
+  background: #f8effb;
+}
+.handRankings li::marker {
+  font-weight: 750;
+  color: #4e3269;
+}
+.handRankings strong {
+  font-size: 17px;
+}
+.handRankings p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #574959;
+}
+.rankingCards {
+  justify-content: start;
+  gap: 4px;
+  margin-top: 7px;
+}
+.rankingCards .card {
+  width: min(38px, calc((100% - 16px) / 5));
+  box-shadow: 0 1px 3px #173b344a;
+  animation: none;
+}
+.rankingCards .card b {
+  font-size: 19px;
+}
+.rankingCards .corner {
+  font-size: 9px;
+}
+
+.languageButton {
+  flex: none;
+  border: 1px solid #d9c6ea;
+  background: #f7eefb;
+  color: #4e3269;
+  border-radius: 9px;
+  padding: 7px 13px;
+  min-height: 36px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.languageButton:hover {
+  background: #eee0f5;
+}
+@media (max-width: 480px) {
+  .topInner {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .languageButton {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 340px) {
+  .topInner nav {
+    order: 1;
+    width: 100%;
+  }
+  .topInner nav button {
+    flex: 1;
+  }
 }
