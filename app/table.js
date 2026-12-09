@@ -575,11 +575,6 @@ export default function Table({ cfrEnabled, trainingEnabled }) {
               </div>
             )}
             <div className="arena">
-              <div className="rail">
-                <div className="felt">
-                  <div className="feltLine" />
-                </div>
-              </div>
               <div
                 className={`opponent seat ${hand?.actor === 1 && !hand.result ? 'acting' : ''}`}
               >
@@ -627,13 +622,6 @@ export default function Table({ cfrEnabled, trainingEnabled }) {
                   <span>{t(streets[hand?.street ?? 0])}</span>
                 </div>
               </div>
-              {recent && (
-                <ActionBanner
-                  t={t}
-                  key={`${master}:${hand.number}:${hand.log.length}`}
-                  entry={recent}
-                />
-              )}
               <div className="heroCards cards">
                 {hand?.hole[0].map((card) => (
                   <Card t={t} key={card} card={card} />
@@ -650,6 +638,15 @@ export default function Table({ cfrEnabled, trainingEnabled }) {
                   </span>
                 )}
               </div>
+            </div>
+            <div className="actionLane">
+              {recent && (
+                <ActionBanner
+                  t={t}
+                  key={`${master}:${hand.number}:${hand.log.length}`}
+                  entry={recent}
+                />
+              )}
             </div>
             <div className="controls">
               <div className="tableReadout">

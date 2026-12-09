@@ -167,59 +167,16 @@ h1 span {
   font: 12px monospace;
 }
 .arena {
-  height: clamp(385px, 37vw, 482px);
+  /* The supplied table is 2720 × 1530. Keep its vertical scale fixed
+     and crop from the sides on narrow screens so the card slots align. */
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 340px;
   position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse, #fff1d5, #f9e5db 74%);
+  container-type: size;
+  background: #225647 url('/images/poker-table.jpg') center / auto 100%
+    no-repeat;
   overflow: hidden;
-}
-.rail {
-  position: absolute;
-  inset: 14% 6% 14%;
-  border-radius: 48% / 47%;
-  padding: 12px;
-  background: repeating-linear-gradient(
-    4deg,
-    #d9a5bc 0 2px,
-    #e7b8cd 2px 5px,
-    #cf96b0 5px 7px
-  );
-  border: 2px solid #c188a2;
-  box-shadow:
-    inset 0 0 0 3px #f3cede,
-    0 14px 24px #764f6f42;
-  z-index: -1;
-}
-.felt {
-  height: 100%;
-  position: relative;
-  border-radius: inherit;
-  background: radial-gradient(
-    ellipse at 50% 35%,
-    #367f6c,
-    #327b68 63%,
-    #246451
-  );
-  border: 3px solid #b77d98;
-  box-shadow: inset 0 0 30px #09393440;
-  overflow: hidden;
-}
-.felt:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.25;
-  background:
-    repeating-linear-gradient(25deg, transparent 0 2px, #9cb59c3b 2px 3px),
-    repeating-linear-gradient(110deg, transparent 0 2px, #09150d82 2px 3px);
-}
-.feltLine {
-  position: absolute;
-  inset: 9% 5%;
-  border: 1px solid #d1ffdc6a;
-  border-radius: inherit;
 }
 .seat {
   position: absolute;
@@ -267,10 +224,10 @@ h1 span {
   color: #1c5d4b;
 }
 .opponent {
-  top: 5%;
+  top: 13%;
 }
 .hero {
-  bottom: 4%;
+  bottom: 5%;
 }
 .dealer {
   background: var(--gold);
@@ -292,20 +249,20 @@ h1 span {
 .heroCards {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 .opponentCards {
-  top: 19%;
+  top: 36%;
 }
 .heroCards {
-  bottom: 12%;
+  top: 73%;
   gap: 5px;
 }
 .heroCards .card:first-child {
-  transform: rotate(-8deg);
+  transform: rotate(-4deg);
 }
 .heroCards .card:last-child {
-  transform: rotate(8deg);
+  transform: rotate(4deg);
 }
 .card {
   width: clamp(33px, 5vw, 56px);
@@ -372,15 +329,52 @@ h1 span {
   }
 }
 .tableCenter {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
   position: absolute;
-  top: 48%;
+  inset: 0;
+  pointer-events: none;
+}
+.community {
+  position: absolute;
+  top: 50.05%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  gap: 1.1cqh;
+}
+.community .card {
+  width: 6.02cqh;
+  border-radius: 0.8cqh;
+}
+.community .card b {
+  font-size: 3.4cqh;
+}
+.community .corner {
+  font-size: clamp(8px, 1.8cqh, 13px);
+  inset: 2px auto auto 3px;
+}
+.community .corner.bottom {
+  inset: auto 3px 2px auto;
+}
+.community .empty {
+  visibility: hidden;
+}
+.arena .heroCards .card {
+  width: clamp(28px, 7.4cqh, 52px);
+}
+.arena .opponentCards .card {
+  width: clamp(24px, 6.2cqh, 41px);
+}
+.arena .heroCards .card b,
+.arena .opponentCards .card b {
+  font-size: clamp(15px, 3.9cqh, 26px);
+}
+.pot,
+.street {
+  position: absolute;
   left: 50%;
   transform: translate(-50%, -50%);
 }
 .pot {
+  top: 63%;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -400,6 +394,7 @@ h1 span {
   font-size: 15px;
 }
 .street {
+  top: 56.7%;
   font-size: 10px;
   color: #f2fff5;
   white-space: nowrap;
@@ -668,9 +663,6 @@ footer b {
     display: grid;
     grid-template-columns: 1fr;
   }
-  .arena {
-    height: 390px;
-  }
   .card {
     width: 50px;
   }
@@ -707,27 +699,11 @@ footer b {
     font-size: 10px;
     padding: 5px 9px;
   }
-  .arena {
-    height: 330px;
-  }
-  .rail {
-    inset: 15% 2%;
-    padding: 8px;
-  }
   .card {
     width: 39px;
   }
   .card.small {
     width: 26px;
-  }
-  .opponentCards {
-    top: 21%;
-  }
-  .heroCards {
-    bottom: 16%;
-  }
-  .tableCenter {
-    gap: 6px;
   }
   .controls {
     padding: 13px;
@@ -780,39 +756,39 @@ footer b {
 .history button:hover {
   background: #f9effd;
 }
+.actionLane {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  padding: 6px 12px;
+  background: #fff5eb;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
 .actionBanner {
   pointer-events: none;
-  position: absolute;
-  z-index: 4;
-  top: 49%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-width: 170px;
-  max-width: calc(100% - 28px);
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  padding: 10px 25px 13px;
-  border: 3px solid #fffaf4;
-  border-radius: 23px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 2px solid #fffaf4;
+  border-radius: 16px;
   background: #d9f5dc;
-  box-shadow:
-    0 5px 0 #255a49,
-    0 12px 28px #163c425c;
+  box-shadow: 0 2px 0 #255a49;
   color: #163d33;
-  white-space: nowrap;
   animation: action-pop 920ms ease-out both;
 }
 .actionBanner small {
   font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.13em;
+  font-size: 12px;
   text-transform: uppercase;
 }
 .actionBanner strong {
-  font-size: clamp(27px, 5vw, 52px);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(23px, 4vw, 30px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
 }
 .action-fold {
@@ -1095,5 +1071,19 @@ footer b {
   }
   .topInner nav button {
     flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .arena {
+    min-height: 350px;
+  }
+  .seat {
+    padding-block: 3px;
+  }
+  .seat .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 19px;
   }
 }
