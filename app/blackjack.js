@@ -87,7 +87,6 @@ export default function Blackjack({ teaching, t, Card, hidden }) {
         </div>
         <div className="gameDetails">
           <span>{t('Dealer stands on 17')}</span>
-          <span>{t('Blackjack pays 3:2')}</span>
         </div>
       </section>
 
@@ -100,43 +99,63 @@ export default function Blackjack({ teaching, t, Card, hidden }) {
             <span>{t('Practice chips')}</span>
           </div>
           <div className="blackjackArena">
-            {round ? (
-              <>
+            <div className="blackjackRail">
+              <div className="blackjackFelt">
                 <div className="blackjackGroup">
                   <strong>
-                    {t('Dealer')} · {round.dealer.total}
+                    {t('Dealer')}
+                    {round && ` · ${round.dealer.total}`}
                   </strong>
-                  <CardRow cards={round.dealer.cards} Card={Card} t={t} />
+                  {round ? (
+                    <CardRow cards={round.dealer.cards} Card={Card} t={t} />
+                  ) : (
+                    <div className="cards blackjackCards" aria-hidden="true">
+                      <Card empty t={t} />
+                      <Card empty t={t} />
+                    </div>
+                  )}
                 </div>
+                <p className="blackjackRule">{t('Blackjack pays 3:2')}</p>
                 <div className="blackjackHands">
-                  {round.hands.map((playerHand, index) => (
-                    <div
-                      className="blackjackGroup blackjackHand"
-                      key={playerHand.id}
-                      data-active={!round.done && index === round.focus}
-                    >
-                      <strong>
-                        {round.hands.length === 1
-                          ? t('You')
-                          : t('Hand {number}', { number: index + 1 })}{' '}
-                        · {playerHand.total}
-                      </strong>
-                      <CardRow cards={playerHand.cards} Card={Card} t={t} />
-                      <span>
-                        {t('{amount} chips bet', {
-                          amount: number.format(playerHand.bet),
-                        })}
-                        {playerHand.outcome && (
-                          <> · {t(outcomes[playerHand.outcome])}</>
-                        )}
+                  {round ? (
+                    round.hands.map((playerHand, index) => (
+                      <div
+                        className="blackjackGroup blackjackHand"
+                        key={playerHand.id}
+                        data-active={!round.done && index === round.focus}
+                      >
+                        <strong>
+                          {round.hands.length === 1
+                            ? t('You')
+                            : t('Hand {number}', { number: index + 1 })}{' '}
+                          · {playerHand.total}
+                        </strong>
+                        <CardRow cards={playerHand.cards} Card={Card} t={t} />
+                        <span className="blackjackWager">
+                          {t('{amount} chips bet', {
+                            amount: number.format(playerHand.bet),
+                          })}
+                          {playerHand.outcome && (
+                            <> · {t(outcomes[playerHand.outcome])}</>
+                          )}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="blackjackGroup blackjackHand">
+                      <strong>{t('You')}</strong>
+                      <div className="cards blackjackCards" aria-hidden="true">
+                        <Card empty t={t} />
+                        <Card empty t={t} />
+                      </div>
+                      <span className="blackjackWager">
+                        {t('{amount} chips bet', { amount: blackjackBet })}
                       </span>
                     </div>
-                  ))}
+                  )}
                 </div>
-              </>
-            ) : (
-              <p>{t('Deal your first hand to start practicing.')}</p>
-            )}
+              </div>
+            </div>
           </div>
           <div className="controls">
             <div className="tableReadout">

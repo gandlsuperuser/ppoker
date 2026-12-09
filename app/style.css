@@ -1095,27 +1095,46 @@ footer b {
   min-width: 100px;
 }
 .blackjackArena {
+  padding: clamp(7px, 2.4vw, 27px);
+  background: radial-gradient(ellipse at 50% 30%, #fff8e3, #f2ddcf);
+}
+.blackjackRail {
+  padding: clamp(5px, 1.25vw, 14px);
+  border: 1px solid #655b4e;
+  border-radius: 20px 20px 46% 46% / 20px 20px 24% 24%;
+  background: linear-gradient(170deg, #4b4640, #252722 60%, #171b16);
+  box-shadow:
+    0 9px 16px #47322438,
+    inset 0 2px 2px #ffffff38;
+}
+.blackjackFelt {
   display: grid;
   justify-items: center;
   align-content: space-between;
-  gap: 44px;
-  min-height: 340px;
-  padding: 26px 14px 30px;
+  gap: 15px;
+  min-height: 350px;
+  padding: 17px 9px 31px;
+  border: 2px solid #b28b4b;
+  border-radius: 14px 14px 46% 46% / 14px 14px 24% 24%;
   color: #fff8e8;
   background:
-    linear-gradient(#102c23b8, #102c2375),
-    #174f42 url('/images/poker-table.jpg') center / cover;
+    repeating-linear-gradient(118deg, #17352918 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 24%, #427c62, #215744 72%, #194333);
+  box-shadow: inset 0 1px 12px #132c25a0;
 }
-.blackjackArena > p {
+.blackjackRule {
   align-self: center;
-  padding: 14px 20px;
-  border: 1px solid #d8bd77;
-  border-radius: 12px;
-  background: #183c32;
-  font-size: 16px;
-}
-.blackjackArena:has(> p) {
-  align-content: center;
+  width: min(92%, 480px);
+  margin: 0;
+  padding: 11px 4px 14px;
+  border-bottom: 1px solid #d9b975a0;
+  border-radius: 0 0 50% 50%;
+  color: #ffe4a8;
+  text-align: center;
+  font-size: clamp(12px, 1.8vw, 16px);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .blackjackGroup {
   display: grid;
@@ -1145,12 +1164,19 @@ footer b {
 .blackjackHand {
   max-width: 100%;
   padding: 9px;
-  border: 1px solid transparent;
+  border: 1px solid #d9b97545;
   border-radius: 14px;
+  background: #123a2f30;
 }
 .blackjackHand[data-active='true'] {
-  background: #123a2fc9;
+  background: #123a2f8c;
   border-color: #e3bd70;
+}
+.blackjackGroup > .blackjackWager {
+  padding: 5px 10px;
+  border: 1px solid #dfbe7b;
+  color: #ffe4a8;
+  font-weight: 650;
 }
 .blackjackCards {
   flex-wrap: wrap;
@@ -1172,7 +1198,8 @@ footer b {
   .blackjackActions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .blackjackArena {
-    min-height: 310px;
+  .blackjackFelt {
+    min-height: 305px;
+    padding-inline: 5px;
   }
 }
