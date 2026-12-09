@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Blackjack from './blackjack';
 import { translate } from '../lib/player-language.mjs';
 import { cfrHand } from '../lib/cfr.mjs';
 import {
@@ -292,6 +293,8 @@ function Chip() {
 
 export default function Table({ cfrEnabled, trainingEnabled }) {
   const [language, setLanguage] = useState('en');
+  const [gameTab, setGameTab] = useState('poker');
+  const [openedBlackjack, setOpenedBlackjack] = useState(false);
   const t = (message, values) => translate(language, message, values);
 
   useEffect(() => {
@@ -307,8 +310,12 @@ export default function Table({ cfrEnabled, trainingEnabled }) {
   useEffect(() => {
     document.documentElement.lang = language;
     document.title =
-      language === 'zh-CN' ? '德州训练室 · River Lab' : 'River Lab';
-  }, [language]);
+      gameTab === 'blackjack'
+        ? `${translate(language, 'Blackjack')} · River Lab`
+        : language === 'zh-CN'
+          ? '德州训练室 · River Lab'
+          : 'River Lab';
+  }, [gameTab, language]);
 
   function switchLanguage() {
     const nextLanguage = language === 'en' ? 'zh-CN' : 'en';
@@ -521,9 +528,30 @@ export default function Table({ cfrEnabled, trainingEnabled }) {
             {language === 'en' ? '中文' : 'English'}
           </button>
         </div>
+        <nav className="gameTabs" aria-label={t('Choose a game')}>
+          <button
+            type="button"
+            aria-pressed={gameTab === 'poker'}
+            className={gameTab === 'poker' ? 'selected' : ''}
+            onClick={() => setGameTab('poker')}
+          >
+            ♠ {t('Poker')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={gameTab === 'blackjack'}
+            className={gameTab === 'blackjack' ? 'selected' : ''}
+            onClick={() => {
+              setOpenedBlackjack(true);
+              setGameTab('blackjack');
+            }}
+          >
+            ♣ {t('Blackjack')}
+          </button>
+        </nav>
       </header>
 
-      <main>
+      <main hidden={gameTab !== 'poker'}>
         <section className="heading">
           <div>
             <h1>
@@ -929,6 +957,14 @@ export default function Table({ cfrEnabled, trainingEnabled }) {
           <span>{t('No-Limit Hold’em · Practice chips')}</span>
         </footer>
       </main>
+      {openedBlackjack && (
+        <Blackjack
+          hidden={gameTab !== 'blackjack'}
+          teaching={teaching}
+          t={t}
+          Card={Card}
+        />
+      )}
     </>
   );
 }

@@ -45,3 +45,7 @@ PPOKER_CFR_TOKEN=替换为实际访问令牌
 3. 打开部署域名下的 `/admin`，用 `admin` 登录。
 
 EdgeOne 上使用 Supabase 持久化，`PPOKER_LOCAL_DB` 仅用于本机。管理员密钥和数据库密钥都应设为服务端变量。训练记录由浏览器提交，适合查看练习活动。
+
+## 二十一点练习
+
+顶部 Blackjack 标签使用 MIT 授权的 [Blackjack Simulator](https://github.com/mhluska/blackjack-simulator) 处理发牌、庄家行动、结算和基础策略建议。牌桌采用六副牌、庄家软 17 停牌、自然二十一点赔付 3:2，支持要牌、停牌、加倍和分牌。保险自动跳过。每手用 10 枚练习筹码。
